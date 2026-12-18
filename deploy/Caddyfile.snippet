@@ -1,0 +1,11 @@
+# Agregar al final de /etc/caddy/Caddyfile (después de respaldarlo)
+wacrm-chat.softvibes.cloud {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:18952
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+}
