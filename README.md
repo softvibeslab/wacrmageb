@@ -12,11 +12,12 @@ No reemplaza a wacrm: usa **la misma base de Supabase y la misma cuenta**, y dej
 | Agente | Chat con Hermes que lee tu CRM (solo lectura) |
 | Chats | Bandeja con filtros, conversación en vivo, ventana de 24 h, sugerencia del agente, ficha del contacto |
 | Contactos | Búsqueda y lista paginada; abre el chat del contacto |
-| Pipeline | Tablero por etapas, mover negocio de etapa |
+| Pipeline | Tablero por etapas, mover negocio de etapa, agregar negocios y crear embudos desde plantillas (Talleres y clases, Ventas por WhatsApp, Pedidos) |
 | Canales | Estado de WhatsApp (sin mostrar el token) |
 | Integrar | Hermes, webhooks y llaves de API (solo vista) |
 | Ajustes | Cuenta, instalar la app, cerrar sesión |
-| Campañas, Flujos | Lugar reservado para la versión 2; por ahora abren wacrm completa |
+| Campañas | 4 plantillas (invitación, recordatorio, reactivar, promoción): eliges plantilla aprobada de Meta y público, ves a cuántos llega y confirmas. El envío lo hace wacrm por tandas y queda en sus Campañas |
+| Flujos | 5 plantillas (bienvenida, palabra clave, fuera de horario, contacto nuevo al embudo, botones Sí/No). Se guardan apagadas en las automatizaciones de wacrm y se prenden con un interruptor |
 
 El menú se arma en `src/components/shell/nav.ts`: para sumar un módulo se agrega una línea a su grupo y aparece en escritorio y celular.
 
@@ -24,6 +25,7 @@ El menú se arma en `src/components/shell/nav.ts`: para sumar un módulo se agre
 
 - Todas las lecturas usan tu sesión, así que aplican las mismas reglas (RLS) que en wacrm. No se usa la llave de servicio.
 - Los mensajes que escribes en Chats los manda **wacrm** (`/api/whatsapp/send`) con tu misma sesión: mismos permisos, límites y registro.
+- Las campañas solo salen cuando presionas **Enviar a N personas**, y si el público cambió entre la revisión y el envío, se detiene y te pide confirmar de nuevo.
 - El agente **no puede mandar mensajes ni cambiar datos**: solo recibe una foto de lectura del CRM y devuelve texto. Si te sugiere una respuesta, tú decides si la usas.
 - Lo que escriben los clientes se le pasa al agente marcado como texto citado. Aun así, el perfil de Hermes que use esta app debe ir **sin herramientas** (sin terminal, archivos ni navegador): un cliente podría escribir instrucciones en un mensaje.
 

@@ -41,10 +41,15 @@ export async function unreadTotal(sb: SupabaseClient) {
   return (data ?? []).reduce((n, r: { unread_count: number | null }) => n + (r.unread_count ?? 0), 0)
 }
 
-export async function getPipeline(sb: SupabaseClient) {
-  const { data: pipelines } = await sb.from('pipelines').select('id,name').order('created_at').limit(1)
-  const pipeline = pipelines?.[0] ?? null
-  if (!pipeline) return { pipeline: null, stages: [] as Stage[], deals: [] as Deal[] }
+export async function listPipelines(sb: SupabaseClient) {
+  const { data } = await sb.from('pipelines').select('id,name').order('created_at')
+  return (data ?? []) as { id: string; name: string }[]
+}
+
+export async function getPipeline(sb: SupabaseClient, pipelineId?: string) {
+  const pipelines = await listPipelines(sb)
+  const pipeline = pipelines.find((p) => p.id === pipelineId) ?? pipelines[0] ?? null
+  if (!pipeline) return { pipelines, pipeline: null, stages: [] as Stage[], deals: [] as Deal[] }
   const [{ data: stages }, { data: deals }] = await Promise.all([
     sb.from('pipeline_stages').select('id,name,color,position,pipeline_id').eq('pipeline_id', pipeline.id).order('position'),
     sb
@@ -54,7 +59,8 @@ export async function getPipeline(sb: SupabaseClient) {
       .order('updated_at', { ascending: false }),
   ])
   return {
-    pipeline: pipeline as { id: string; name: string },
+    pipelines,
+    pipeline,
     stages: (stages ?? []) as Stage[],
     deals: (deals ?? []) as unknown as Deal[],
   }

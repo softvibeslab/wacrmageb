@@ -98,7 +98,7 @@ export default async function HoyPage() {
             Cómo va el pipeline
           </CardTitle>
           {stages.length === 0 ? (
-            <p className="text-sm text-mute">Todavía no hay etapas.</p>
+            <p className="text-sm text-mute">Todavía no tienes embudo. <Link href="/pipeline" className="text-brand-2 underline">Elige uno en Pipeline</Link>.</p>
           ) : (
             <div className="space-y-2">
               {stages.map((s) => {

@@ -1,22 +1,26 @@
-import { ExternalLink, Hourglass } from 'lucide-react'
-import { Empty, Page, PageHeader } from '@/components/ui/page'
+import { requireUser } from '@/lib/supabase/server'
+import { listPipelines } from '@/lib/data'
+import { Page, PageHeader } from '@/components/ui/page'
+import { FlowStudio } from '@/components/flows/flow-studio'
 
 export const metadata = { title: 'Flujos' }
+export const dynamic = 'force-dynamic'
 
-export default function PageFlujos() {
-  const wacrm = process.env.WACRM_URL ?? 'https://wacrm.softvibes.cloud'
+export default async function FlujosPage() {
+  const { supabase } = await requireUser()
+  const [{ data: autos }, pipelines] = await Promise.all([
+    supabase
+      .from('automations')
+      .select('id,name,description,is_active,execution_count,last_executed_at,trigger_type')
+      .order('created_at', { ascending: false }),
+    listPipelines(supabase),
+  ])
   return (
     <Page>
-      <PageHeader title="Flujos" subtitle="Automatizaciones y flujos de conversación" />
-      <Empty
-        icon={<Hourglass className="size-6" />}
-        title="Llega en la segunda versión"
-        text="Por ahora se maneja en wacrm completa, con todo lo que ya tiene."
-        action={
-          <a href={wacrm} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-panel-2 px-3 py-2 text-sm text-ink">
-            Abrir wacrm completa <ExternalLink className="size-3.5" />
-          </a>
-        }
+      <PageHeader title="Flujos" subtitle="Respuestas automáticas que se prenden con un interruptor" />
+      <FlowStudio
+        automations={(autos ?? []) as { id: string; name: string; description: string | null; is_active: boolean; execution_count: number }[]}
+        pipelines={pipelines}
       />
     </Page>
   )

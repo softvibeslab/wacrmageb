@@ -24,8 +24,8 @@ export const NAV: NavGroup[] = [
   {
     label: 'Crecer',
     items: [
-      { href: '/campanas', label: 'Campañas', icon: Megaphone, soon: true },
-      { href: '/flujos', label: 'Flujos', icon: Workflow, soon: true },
+      { href: '/campanas', label: 'Campañas', icon: Megaphone },
+      { href: '/flujos', label: 'Flujos', icon: Workflow },
     ],
   },
   {
